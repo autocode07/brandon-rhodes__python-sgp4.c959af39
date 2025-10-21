@@ -527,9 +527,7 @@ def invjday(jd):
 
      #  --------------- find year and days of the year ---------------
      temp    = jd - 2415019.5;
-     tu      = temp / 365.25;
      year    = 1900 + int(tu // 1.0);
-     leapyrs = int(((year - 1901) * 0.25) // 1.0);
 
      #  optional nudge by 8.64x10-7 sec to get even outputs
      days    = temp - ((year - 1900) * 365.0 + leapyrs) + 0.00000000001;
@@ -539,8 +537,5 @@ def invjday(jd):
          year    = year - 1;
          leapyrs = int(((year - 1901) * 0.25) // 1.0);
          days    = temp - ((year - 1900) * 365.0 + leapyrs);
-
-     #  ----------------- find remaing data  -------------------------
-     mon, day, hr, minute, sec = days2mdhms(year, days, None);
      sec = sec - 0.00000086400;
      return year, mon, day, hr, minute, sec
