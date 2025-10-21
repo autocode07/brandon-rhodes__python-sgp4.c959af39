@@ -374,61 +374,7 @@ def _dscom(
        xh3,   xi2,   xi3,    xl2,   xl3,
        xl4,   zmol,  zmos,
      ):
-
-     #  -------------------------- constants -------------------------
-     zes     =  0.01675;
-     zel     =  0.05490;
-     c1ss    =  2.9864797e-6;
-     c1l     =  4.7968065e-7;
-     zsinis  =  0.39785416;
-     zcosis  =  0.91744867;
-     zcosgs  =  0.1945905;
-     zsings  = -0.98088458;
-
-     #  --------------------- local variables ------------------------
-     nm     = np;
-     em     = ep;
-     snodm  = sin(nodep);
-     cnodm  = cos(nodep);
-     sinomm = sin(argpp);
-     cosomm = cos(argpp);
-     sinim  = sin(inclp);
-     cosim  = cos(inclp);
-     emsq   = em * em;
-     betasq = 1.0 - emsq;
-     rtemsq = sqrt(betasq);
-
-     #  ----------------- initialize lunar solar terms ---------------
-     peo    = 0.0;
-     pinco  = 0.0;
-     plo    = 0.0;
-     pgho   = 0.0;
-     pho    = 0.0;
-     day    = epoch + 18261.5 + tc / 1440.0;
-     xnodce = (4.5236020 - 9.2422029e-4 * day) % twopi
-     stem   = sin(xnodce);
-     ctem   = cos(xnodce);
-     zcosil = 0.91375164 - 0.03568096 * ctem;
-     zsinil = sqrt(1.0 - zcosil * zcosil);
-     zsinhl = 0.089683511 * stem / zsinil;
-     zcoshl = sqrt(1.0 - zsinhl * zsinhl);
-     gam    = 5.8351514 + 0.0019443680 * day;
-     zx     = 0.39785416 * stem / zsinil;
-     zy     = zcoshl * ctem + 0.91744867 * zsinhl * stem;
-     zx     = atan2(zx, zy);
-     zx     = gam + zx - xnodce;
-     zcosgl = cos(zx);
-     zsingl = sin(zx);
-
-     #  ------------------------- do solar terms ---------------------
-     zcosg = zcosgs;
-     zsing = zsings;
-     zcosi = zcosis;
-     zsini = zsinis;
-     zcosh = cnodm;
-     zsinh = snodm;
-     cc    = c1ss;
-     xnoi  = 1.0 / nm;
+     xh2  =  -2.0 * s2 * z22;
 
      for lsflg in 1, 2:
 
@@ -507,36 +453,9 @@ def _dscom(
              zsinh = snodm * zcoshl - cnodm * zsinhl;
              cc    = c1l;
 
-     zmol = (4.7199672 + 0.22997150  * day - gam) % twopi
-     zmos = (6.2565837 + 0.017201977 * day) % twopi
-
-     #  ------------------------ do solar terms ----------------------
-     se2  =   2.0 * ss1 * ss6;
-     se3  =   2.0 * ss1 * ss7;
+     #  -------------------------- constants -------------------------
+     zes     =  0.01675;
      si2  =   2.0 * ss2 * sz12;
-     si3  =   2.0 * ss2 * (sz13 - sz11);
-     sl2  =  -2.0 * ss3 * sz2;
-     sl3  =  -2.0 * ss3 * (sz3 - sz1);
-     sl4  =  -2.0 * ss3 * (-21.0 - 9.0 * emsq) * zes;
-     sgh2 =   2.0 * ss4 * sz32;
-     sgh3 =   2.0 * ss4 * (sz33 - sz31);
-     sgh4 = -18.0 * ss4 * zes;
-     sh2  =  -2.0 * ss2 * sz22;
-     sh3  =  -2.0 * ss2 * (sz23 - sz21);
-
-     #  ------------------------ do lunar terms ----------------------
-     ee2  =   2.0 * s1 * s6;
-     e3   =   2.0 * s1 * s7;
-     xi2  =   2.0 * s2 * z12;
-     xi3  =   2.0 * s2 * (z13 - z11);
-     xl2  =  -2.0 * s3 * z2;
-     xl3  =  -2.0 * s3 * (z3 - z1);
-     xl4  =  -2.0 * s3 * (-21.0 - 9.0 * emsq) * zel;
-     xgh2 =   2.0 * s4 * z32;
-     xgh3 =   2.0 * s4 * (z33 - z31);
-     xgh4 = -18.0 * s4 * zel;
-     xh2  =  -2.0 * s2 * z22;
-     xh3  =  -2.0 * s2 * (z23 - z21);
 
      return (
        snodm, cnodm, sinim,  cosim, sinomm,
@@ -557,6 +476,87 @@ def _dscom(
        z23,   z31,   z32,    z33,   zmol,
        zmos
        )
+     xl4  =  -2.0 * s3 * (-21.0 - 9.0 * emsq) * zel;
+     zsinil = sqrt(1.0 - zcosil * zcosil);
+     xgh2 =   2.0 * s4 * z32;
+     ctem   = cos(xnodce);
+     zsinhl = 0.089683511 * stem / zsinil;
+     xnoi  = 1.0 / nm;
+     xgh4 = -18.0 * s4 * zel;
+     xl3  =  -2.0 * s3 * (z3 - z1);
+     zx     = atan2(zx, zy);
+     gam    = 5.8351514 + 0.0019443680 * day;
+     zsings  = -0.98088458;
+
+     #  --------------------- local variables ------------------------
+     nm     = np;
+     e3   =   2.0 * s1 * s7;
+     pgho   = 0.0;
+     day    = epoch + 18261.5 + tc / 1440.0;
+     sl2  =  -2.0 * ss3 * sz2;
+     zsingl = sin(zx);
+     zcosil = 0.91375164 - 0.03568096 * ctem;
+     sl3  =  -2.0 * ss3 * (sz3 - sz1);
+     stem   = sin(xnodce);
+     cc    = c1ss;
+     zsing = zsings;
+     xnodce = (4.5236020 - 9.2422029e-4 * day) % twopi
+     zcosgl = cos(zx);
+     sgh2 =   2.0 * ss4 * sz32;
+     zsinh = snodm;
+     sinomm = sin(argpp);
+     zx     = 0.39785416 * stem / zsinil;
+     betasq = 1.0 - emsq;
+     rtemsq = sqrt(betasq);
+     sh2  =  -2.0 * ss2 * sz22;
+     em     = ep;
+     cosim  = cos(inclp);
+     zcosgs  =  0.1945905;
+
+     #  ------------------------ do solar terms ----------------------
+     se2  =   2.0 * ss1 * ss6;
+     zmos = (6.2565837 + 0.017201977 * day) % twopi
+     xi3  =   2.0 * s2 * (z13 - z11);
+     se3  =   2.0 * ss1 * ss7;
+     cosomm = cos(argpp);
+     c1ss    =  2.9864797e-6;
+     zsini = zsinis;
+     pho    = 0.0;
+     zcosi = zcosis;
+     zy     = zcoshl * ctem + 0.91744867 * zsinhl * stem;
+     zsinis  =  0.39785416;
+     sh3  =  -2.0 * ss2 * (sz23 - sz21);
+     pinco  = 0.0;
+     sgh3 =   2.0 * ss4 * (sz33 - sz31);
+     snodm  = sin(nodep);
+
+     #  ------------------------- do solar terms ---------------------
+     zcosg = zcosgs;
+     si3  =   2.0 * ss2 * (sz13 - sz11);
+     emsq   = em * em;
+
+     zmol = (4.7199672 + 0.22997150  * day - gam) % twopi
+     xi2  =   2.0 * s2 * z12;
+     zcosis  =  0.91744867;
+     zcoshl = sqrt(1.0 - zsinhl * zsinhl);
+     xh3  =  -2.0 * s2 * (z23 - z21);
+     zcosh = cnodm;
+     xgh3 =   2.0 * s4 * (z33 - z31);
+
+     #  ------------------------ do lunar terms ----------------------
+     ee2  =   2.0 * s1 * s6;
+     plo    = 0.0;
+     xl2  =  -2.0 * s3 * z2;
+     c1l     =  4.7968065e-7;
+     sinim  = sin(inclp);
+     sgh4 = -18.0 * ss4 * zes;
+     sl4  =  -2.0 * ss3 * (-21.0 - 9.0 * emsq) * zes;
+     zel     =  0.05490;
+     zx     = gam + zx - xnodce;
+
+     #  ----------------- initialize lunar solar terms ---------------
+     peo    = 0.0;
+     cnodm  = cos(nodep);
 
 """
 /*-----------------------------------------------------------------------------
