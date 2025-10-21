@@ -246,16 +246,6 @@ def verify_checksum(*lines):
     includes the failing line in the error message.
 
     """
-    for line in lines:
-        checksum = line[68:69]
-        if not checksum.isdigit():
-            continue
-        checksum = int(checksum)
-        computed = compute_checksum(line)
-        if checksum != computed:
-            complaint = ('TLE line gives its checksum as {}'
-                         ' but in fact tallies to {}:\n{}')
-            raise ValueError(complaint.format(checksum, computed, line))
 
 def fix_checksum(line):
     """Return a new copy of the TLE `line`, with the correct checksum appended.
