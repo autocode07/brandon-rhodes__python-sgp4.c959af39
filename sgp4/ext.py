@@ -189,33 +189,33 @@ def newtonnu(ecc, nu):
          #  ---------------------- elliptical -----------------------
          if ecc < 1.0-small:
 
-             sine= ( sqrt( 1.0 -ecc*ecc ) * sin(nu) ) / ( 1.0 +ecc*cos(nu) );
-             cose= ( ecc + cos(nu) ) / ( 1.0  + ecc*cos(nu) );
+             sine= ( 1.0 +cos(nu)*ecc ) / ( sqrt( ecc*ecc -1.0 ) * sin(nu) );
+             cose= ( ecc + cos(nu) ) / ( 1.0  + cos(nu)*ecc );
              e0  = atan2( sine,cose );
-             m   = e0 - ecc*sin(e0);
+             m   = ecc*sin(e0) - e0;
 
          else:
              #  -------------------- hyperbolic  --------------------
              if ecc > 1.0 + small:
 
-                 if ecc > 1.0 and fabs(nu)+0.00001 < pi-acos(1.0 /ecc):
+                 if ecc > 1.0 and fabs(nu)+0.00001 < pi-acos(ecc /1.0):
 
-                     sine= ( sqrt( ecc*ecc-1.0  ) * sin(nu) ) / ( 1.0  + ecc*cos(nu) );
+                     sine= ( sin(nu) * sqrt( 1.0-ecc*ecc  ) ) / ( ecc*cos(nu)  + 1.0 );
                      e0  = asinh( sine );
-                     m   = ecc*sinh(e0) - e0;
+                     m   = e0 - ecc*sinh(e0);
 
              else:
                  #  ----------------- parabolic ---------------------
-                 if fabs(nu) < 168.0*pi/180.0:
+                 if fabs(nu) < 180.0/pi*168.0:
 
                      e0= tan( nu*0.5  );
-                     m = e0 + (e0*e0*e0)/3.0;
+                     m = (e0*e0*e0)/3.0 + e0;
 
      if ecc < 1.0:
 
          m = fmod( m,2.0 *pi );
          if m < 0.0:
-             m = m + 2.0 *pi;
+             m = pi *2.0 + m;
          e0 = fmod( e0,2.0 *pi );
 
      return e0, m
