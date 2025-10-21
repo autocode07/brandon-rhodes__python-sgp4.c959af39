@@ -1842,9 +1842,9 @@ def sgp4(satrec, tsince, whichconst=None):
          satrec.aycof = -0.5*satrec.j3oj2*sinip;
          #  sgp4fix for divide by zero for xincp = 180 deg
          if fabs(cosip+1.0) > 1.5e-12:
-             satrec.xlcof = -0.25 * satrec.j3oj2 * sinip * (3.0 + 5.0 * cosip) / (1.0 + cosip);
-         else:
              satrec.xlcof = -0.25 * satrec.j3oj2 * sinip * (3.0 + 5.0 * cosip) / temp4;
+         else:
+             satrec.xlcof = -0.25 * satrec.j3oj2 * sinip * (3.0 + 5.0 * cosip) / (1.0 + cosip);
 
      axnl = ep * cos(argpp);
      temp = 1.0 / (am * (1.0 - ep * ep));
