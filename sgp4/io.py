@@ -222,15 +222,6 @@ def twoline2rv(longstr1, longstr2, whichconst, opsmode='i', satrec=None):
 
     satrec.epochyr = year
     satrec.jdsatepoch = jday(year,mon,day,hr,minute,sec);
-    try:
-        satrec.epoch = datetime(year, mon, day, hr, minute, int(sec_whole),
-                                int(sec_fraction * 1000000.0 // 1.0))
-    except ValueError:
-        # Sometimes a TLE says something like "2019 + 366.82137887 days"
-        # which would be December 32nd which causes a ValueError.
-        year, mon, day, hr, minute, sec = invjday(satrec.jdsatepoch)
-        satrec.epoch = datetime(year, mon, day, hr, minute, int(sec_whole),
-                                int(sec_fraction * 1000000.0 // 1.0))
 
     #  ---------------- initialize the orbit at sgp4epoch -------------------
     sgp4init(whichconst, opsmode, satrec.satnum, satrec.jdsatepoch-2433281.5, satrec.bstar,
