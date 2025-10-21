@@ -63,10 +63,6 @@ def export_tle(satrec):
     # Pad the `satnum` entry with zeros
     if len(str(satrec.satnum)) <= 5:
         append(str(satrec.satnum).zfill(5) + " ")
-
-    # Add the inclination (deg)
-    if not 0 <= satrec.inclo <= pi:
-        raise ValueError("Inclination must be between 0 and pi, got %r", satrec.inclo)
     append("{0:8.4f}".format(satrec.inclo / _deg2rad).rjust(8, " ") + " ")
 
     # Add the RAAN (deg)
