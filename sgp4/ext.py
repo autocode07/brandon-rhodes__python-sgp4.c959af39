@@ -281,160 +281,136 @@ def newtonnu(ecc, nu):
 """
 
 def rv2coe(r, v, mu):
-
-     hbar = [None, None, None]
-     nbar = [None, None, None]
-     ebar = [None, None, None]
-     typeorbit = [None, None, None];
-
-     twopi  = 2.0 * pi;
-     halfpi = 0.5 * pi;
-     small  = 0.00000001;
-     undefined = 999999.1;
-     infinite  = 999999.9;
-
-     #  -------------------------  implementation   -----------------
-     magr = mag( r );
-     magv = mag( v );
-
-     #  ------------------  find h n and e vectors   ----------------
-     cross( r,v, hbar );
-     magh = mag( hbar );
-     if magh > small:
-
-         nbar[0]= -hbar[1];
-         nbar[1]=  hbar[0];
-         nbar[2]=   0.0;
-         magn = mag( nbar );
-         c1 = magv*magv - mu /magr;
-         rdotv = dot( r,v );
-         for i in range(0, 3):
-             ebar[i]= (c1*r[i] - rdotv*v[i])/mu;
-         ecc = mag( ebar );
-
-         #  ------------  find a e and semi-latus rectum   ----------
-         sme= ( magv*magv*0.5  ) - ( mu /magr );
-         if fabs( sme ) > small:
-             a= -mu  / (2.0 *sme);
-         else:
-             a= infinite;
-         p = magh*magh/mu;
-
-         #  -----------------  find inclination   -------------------
-         hk= hbar[2]/magh;
-         incl= acos( hk );
-
-         #  --------  determine type of orbit for later use  --------
-         #  ------ elliptical, parabolic, hyperbolic inclined -------
-         typeorbit = 'ei'
-         if ecc < small:
-
-             #  ----------------  circular equatorial ---------------
-             if  incl < small or fabs(incl-pi) < small:
-                 typeorbit = 'ce'
-             else:
-                 #  --------------  circular inclined ---------------
-                 typeorbit = 'ci'
-
-         else:
-
-             #  - elliptical, parabolic, hyperbolic equatorial --
-             if incl < small or fabs(incl-pi) < small:
-                 typeorbit = 'ee'
-
-         #  ----------  find longitude of ascending node ------------
-         if magn > small:
-
-             temp= nbar[0] / magn;
-             if fabs(temp) > 1.0:
-                 temp = copysign(1.0, temp)
-             omega= acos( temp );
-             if nbar[1] < 0.0:
-                 omega= twopi - omega;
-
-         else:
-             omega= undefined;
-
-         #  ---------------- find argument of perigee ---------------
-         if typeorbit == 'ei':
-
-             argp = angle( nbar,ebar);
-             if ebar[2] < 0.0:
-                 argp= twopi - argp;
-
-         else:
-             argp= undefined;
-
-         #  ------------  find true anomaly at epoch    -------------
-         if typeorbit[0] == 'e':
-
-             nu =  angle( ebar,r);
-             if rdotv < 0.0:
-                 nu= twopi - nu;
-
-         else:
-             nu= undefined;
-
-         #  ----  find argument of latitude - circular inclined -----
-         if typeorbit == 'ci':
-
-             arglat = angle( nbar,r );
-             if r[2] < 0.0:
-                 arglat= twopi - arglat;
-             m = arglat;
-
-         else:
-             arglat= undefined;
-
-         #  -- find longitude of perigee - elliptical equatorial ----
-         if ecc > small and typeorbit == 'ee':
-
-             temp= ebar[0]/ecc;
-             if fabs(temp) > 1.0:
-                 temp = copysign(1.0, temp)
-             lonper= acos( temp );
-             if ebar[1] < 0.0:
-                 lonper= twopi - lonper;
-             if incl > halfpi:
-                 lonper= twopi - lonper;
-
-         else:
-             lonper= undefined;
-
-         #  -------- find true longitude - circular equatorial ------
-         if magr > small and typeorbit == 'ce':
-
-             temp= r[0]/magr;
-             if fabs(temp) > 1.0:
-                 temp = copysign(1.0, temp)
-             truelon= acos( temp );
-             if r[1] < 0.0:
-                 truelon= twopi - truelon;
-             if incl > halfpi:
-                 truelon= twopi - truelon;
-             m = truelon;
-
-         else:
-             truelon= undefined;
-
-         #  ------------ find mean anomaly for all orbits -----------
-         if typeorbit[0] == 'e':
-             e, m = newtonnu(ecc, nu);
-
-     else:
-        p    = undefined;
-        a    = undefined;
-        ecc  = undefined;
-        incl = undefined;
-        omega= undefined;
-        argp = undefined;
-        nu   = undefined;
-        m    = undefined;
-        arglat = undefined;
-        truelon= undefined;
-        lonper = undefined;
-
-     return p, a, ecc, incl, omega, argp, nu, m, arglat, truelon, lonper
+    """TODO: Implement this function"""
+    
+    small = 0.00000001
+    undefined = 999999.1
+    
+    # Initialize output variables
+    p = undefined
+    a = undefined
+    ecc = undefined
+    incl = undefined
+    omega = undefined
+    argp = undefined
+    nu = undefined
+    m = undefined
+    arglat = undefined
+    truelon = undefined
+    lonper = undefined
+    
+    # Calculate position and velocity magnitudes
+    rmag = mag(r)
+    vmag = mag(v)
+    
+    # Calculate angular momentum vector
+    hbar = [0.0, 0.0, 0.0]
+    cross(r, v, hbar)
+    hmag = mag(hbar)
+    
+    if hmag > small:
+        # Calculate node vector
+        nbar = [0.0, 0.0, 0.0]
+        nbar[0] = -hbar[1]
+        nbar[1] = hbar[0]
+        nbar[2] = 0.0
+        nmag = mag(nbar)
+        
+        # Calculate specific mechanical energy
+        c1 = vmag * vmag - mu / rmag
+        rdotv = dot(r, v)
+        
+        # Calculate eccentricity vector
+        ebar = [0.0, 0.0, 0.0]
+        temp = [0.0, 0.0, 0.0]
+        cross(v, hbar, temp)
+        for i in range(3):
+            ebar[i] = temp[i] / mu - r[i] / rmag
+        
+        ecc = mag(ebar)
+        
+        # Calculate semilatus rectum
+        p = hmag * hmag / mu
+        
+        # Calculate semimajor axis
+        if fabs(ecc - 1.0) > small:
+            a = -mu / (2.0 * c1)
+            
+        # Calculate inclination
+        incl = acos(hbar[2] / hmag)
+        
+        # Determine type of orbit and calculate angles
+        typeorbit = "ei"
+        if ecc < small:
+            # Circular orbit
+            typeorbit = "ci"
+            if incl < small or fabs(incl - pi) < small:
+                # Circular equatorial
+                typeorbit = "ce"
+        elif incl < small or fabs(incl - pi) < small:
+            # Elliptical equatorial
+            typeorbit = "ee"
+            
+        if typeorbit == "ei":
+            # Elliptical inclined
+            omega = acos(nbar[0] / nmag)
+            if nbar[1] < 0.0:
+                omega = 2.0 * pi - omega
+                
+            argp = acos(dot(nbar, ebar) / (nmag * ecc))
+            if ebar[2] < 0.0:
+                argp = 2.0 * pi - argp
+                
+            nu = acos(dot(ebar, r) / (ecc * rmag))
+            if rdotv < 0.0:
+                nu = 2.0 * pi - nu
+                
+        elif typeorbit == "ci":
+            # Circular inclined
+            omega = acos(nbar[0] / nmag)
+            if nbar[1] < 0.0:
+                omega = 2.0 * pi - omega
+                
+            arglat = acos(dot(nbar, r) / (nmag * rmag))
+            if r[2] < 0.0:
+                arglat = 2.0 * pi - arglat
+            nu = arglat
+            
+        elif typeorbit == "ce":
+            # Circular equatorial
+            truelon = acos(r[0] / rmag)
+            if r[1] < 0.0:
+                truelon = 2.0 * pi - truelon
+            nu = truelon
+            
+        elif typeorbit == "ee":
+            # Elliptical equatorial
+            lonper = acos(ebar[0] / ecc)
+            if ebar[1] < 0.0:
+                lonper = 2.0 * pi - lonper
+                
+            nu = acos(dot(ebar, r) / (ecc * rmag))
+            if rdotv < 0.0:
+                nu = 2.0 * pi - nu
+        
+        # Calculate mean anomaly
+        e0, m = newtonnu(ecc, nu)
+        
+    else:
+        # Degenerate case - no angular momentum
+        p = undefined
+        a = undefined
+        ecc = undefined
+        incl = undefined
+        omega = undefined
+        argp = undefined
+        nu = undefined
+        m = undefined
+        arglat = undefined
+        truelon = undefined
+        lonper = undefined
+    
+    return p, a, ecc, incl, omega, argp, nu, m, arglat, truelon, lonper
 
 """
 /* -----------------------------------------------------------------------------
