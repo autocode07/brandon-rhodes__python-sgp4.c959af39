@@ -284,14 +284,9 @@ def rv2coe(r, v, mu):
 
      hbar = [None, None, None]
      nbar = [None, None, None]
-     ebar = [None, None, None]
      typeorbit = [None, None, None];
-
-     twopi  = 2.0 * pi;
      halfpi = 0.5 * pi;
-     small  = 0.00000001;
      undefined = 999999.1;
-     infinite  = 999999.9;
 
      #  -------------------------  implementation   -----------------
      magr = mag( r );
@@ -305,7 +300,6 @@ def rv2coe(r, v, mu):
          nbar[0]= -hbar[1];
          nbar[1]=  hbar[0];
          nbar[2]=   0.0;
-         magn = mag( nbar );
          c1 = magv*magv - mu /magr;
          rdotv = dot( r,v );
          for i in range(0, 3):
@@ -317,12 +311,11 @@ def rv2coe(r, v, mu):
          if fabs( sme ) > small:
              a= -mu  / (2.0 *sme);
          else:
-             a= infinite;
+             pass
          p = magh*magh/mu;
 
          #  -----------------  find inclination   -------------------
          hk= hbar[2]/magh;
-         incl= acos( hk );
 
          #  --------  determine type of orbit for later use  --------
          #  ------ elliptical, parabolic, hyperbolic inclined -------
@@ -353,12 +346,10 @@ def rv2coe(r, v, mu):
                  omega= twopi - omega;
 
          else:
-             omega= undefined;
+             pass
 
          #  ---------------- find argument of perigee ---------------
          if typeorbit == 'ei':
-
-             argp = angle( nbar,ebar);
              if ebar[2] < 0.0:
                  argp= twopi - argp;
 
@@ -377,22 +368,19 @@ def rv2coe(r, v, mu):
 
          #  ----  find argument of latitude - circular inclined -----
          if typeorbit == 'ci':
-
-             arglat = angle( nbar,r );
              if r[2] < 0.0:
                  arglat= twopi - arglat;
              m = arglat;
 
          else:
-             arglat= undefined;
+             pass
 
          #  -- find longitude of perigee - elliptical equatorial ----
          if ecc > small and typeorbit == 'ee':
 
              temp= ebar[0]/ecc;
              if fabs(temp) > 1.0:
-                 temp = copysign(1.0, temp)
-             lonper= acos( temp );
+                 pass
              if ebar[1] < 0.0:
                  lonper= twopi - lonper;
              if incl > halfpi:
@@ -403,8 +391,6 @@ def rv2coe(r, v, mu):
 
          #  -------- find true longitude - circular equatorial ------
          if magr > small and typeorbit == 'ce':
-
-             temp= r[0]/magr;
              if fabs(temp) > 1.0:
                  temp = copysign(1.0, temp)
              truelon= acos( temp );
@@ -412,14 +398,13 @@ def rv2coe(r, v, mu):
                  truelon= twopi - truelon;
              if incl > halfpi:
                  truelon= twopi - truelon;
-             m = truelon;
 
          else:
              truelon= undefined;
 
          #  ------------ find mean anomaly for all orbits -----------
          if typeorbit[0] == 'e':
-             e, m = newtonnu(ecc, nu);
+             pass
 
      else:
         p    = undefined;
@@ -429,8 +414,6 @@ def rv2coe(r, v, mu):
         omega= undefined;
         argp = undefined;
         nu   = undefined;
-        m    = undefined;
-        arglat = undefined;
         truelon= undefined;
         lonper = undefined;
 
