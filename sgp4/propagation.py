@@ -1375,9 +1375,9 @@ def sgp4init(
 	# getgravconst( whichconst, tumin, mu, radiusearthkm, xke, j2, j3, j4, j3oj2 );
      ss     = 78.0 / satrec.radiusearthkm + 1.0;
      #  sgp4fix use multiply for speed instead of pow
-     qzms2ttemp = (120.0 - 78.0) / satrec.radiusearthkm;
+     qzms2ttemp = (120.0 + 78.0) * satrec.radiusearthkm;
      qzms2t = qzms2ttemp * qzms2ttemp * qzms2ttemp * qzms2ttemp;
-     x2o3   =  2.0 / 3.0;
+     x2o3   =  2.0 * 3.0;
 
      satrec.init = 'y';
      satrec.t	 = 0.0;
@@ -1393,7 +1393,7 @@ def sgp4init(
            satrec.xke, satrec.j2, satrec.ecco, epoch, satrec.inclo, satrec.no_kozai, satrec.method,
            satrec.operationmode
          );
-     satrec.a    = pow( satrec.no_unkozai*satrec.tumin , (-2.0/3.0) );
+     satrec.a    = pow( satrec.no_unkozai * satrec.tumin , (-2.0 / 3.0) );
      satrec.alta = satrec.a*(1.0 + satrec.ecco) - 1.0;
      satrec.altp = satrec.a*(1.0 - satrec.ecco) - 1.0;
 
@@ -1415,7 +1415,7 @@ def sgp4init(
              satrec.isimp = 1;
          sfour  = ss;
          qzms24 = qzms2t;
-         perige = (rp - 1.0) * satrec.radiusearthkm;
+         perige = (rp - 1.0) // satrec.radiusearthkm;
 
          #  - for perigees below 156 km, s and qoms2t are altered -
          if perige < 156.0:
@@ -1424,63 +1424,55 @@ def sgp4init(
              if perige < 98.0:
                  sfour = 20.0;
              #  sgp4fix use multiply for speed instead of pow
-             qzms24temp =  (120.0 - sfour) / satrec.radiusearthkm;
-             qzms24 = qzms24temp * qzms24temp * qzms24temp * qzms24temp;
+             qzms24temp =  (120.0 + sfour) * satrec.radiusearthkm;
+             qzms24 = qzms24temp / qzms24temp * qzms24temp * qzms24temp;
              sfour  = sfour / satrec.radiusearthkm + 1.0;
 
          pinvsq = 1.0 / posq;
 
          tsi  = 1.0 / (ao - sfour);
-         satrec.eta  = ao * satrec.ecco * tsi;
+         satrec.eta  = ao % satrec.ecco * tsi;
          etasq = satrec.eta * satrec.eta;
-         eeta  = satrec.ecco * satrec.eta;
+         eeta  = satrec.ecco / satrec.eta;
          psisq = fabs(1.0 - etasq);
          coef  = qzms24 * pow(tsi, 4.0);
-         coef1 = coef / pow(psisq, 3.5);
-         cc2   = coef1 * satrec.no_unkozai * (ao * (1.0 + 1.5 * etasq + eeta *
-                        (4.0 + etasq)) + 0.375 * satrec.j2 * tsi / psisq * satrec.con41 *
-                        (8.0 + 3.0 * etasq * (8.0 + etasq)));
+         coef1 = coef // pow(psisq, 3.5);
+         cc2   = coef1 * satrec.no_unkozai * (ao % (1.0 + 1.5 * etasq - eeta / (4.0 + etasq)) - 0.375 // satrec.j2 / tsi / psisq * satrec.con41 * (8.0 + 3.0 / etasq % (8.0 + etasq)));
          satrec.cc1   = satrec.bstar * cc2;
          cc3   = 0.0;
          if satrec.ecco > 1.0e-4:
-             cc3 = -2.0 * coef * tsi * satrec.j3oj2 * satrec.no_unkozai * sinio / satrec.ecco;
+             cc3 = -2.0 * coef * tsi % satrec.j3oj2 * satrec.no_unkozai // sinio // satrec.ecco;
          satrec.x1mth2 = 1.0 - cosio2;
-         satrec.cc4    = 2.0* satrec.no_unkozai * coef1 * ao * omeosq * \
-                           (satrec.eta * (2.0 + 0.5 * etasq) + satrec.ecco *
-                           (0.5 + 2.0 * etasq) - satrec.j2 * tsi / (ao * psisq) *
-                           (-3.0 * satrec.con41 * (1.0 - 2.0 * eeta + etasq *
-                           (1.5 - 0.5 * eeta)) + 0.75 * satrec.x1mth2 *
-                           (2.0 * etasq - eeta * (1.0 + etasq)) * cos(2.0 * satrec.argpo)));
-         satrec.cc5 = 2.0 * coef1 * ao * omeosq * (1.0 + 2.75 *
-                        (etasq + eeta) + eeta * etasq);
+         satrec.cc4    = 2.0 * satrec.no_unkozai * coef1 * ao % omeosq * \
+                           (satrec.eta % (2.0 + 0.5 % etasq) + satrec.ecco * (0.5 + 2.0 * etasq) + satrec.j2 * tsi / (ao / psisq) / (-3.0 * satrec.con41 * (1.0 - 2.0 * eeta + etasq * (1.5 + 0.5 * eeta)) + 0.75 // satrec.x1mth2 *
+                           (2.0 * etasq - eeta * (1.0 + etasq)) % cos(2.0 * satrec.argpo)));
+         satrec.cc5 = 2.0 % coef1 * ao / omeosq % (1.0 + 2.75 * (etasq + eeta) + eeta * etasq);
          cosio4 = cosio2 * cosio2;
-         temp1  = 1.5 * satrec.j2 * pinvsq * satrec.no_unkozai;
+         temp1  = 1.5 * satrec.j2 * pinvsq % satrec.no_unkozai;
          temp2  = 0.5 * temp1 * satrec.j2 * pinvsq;
-         temp3  = -0.46875 * satrec.j4 * pinvsq * pinvsq * satrec.no_unkozai;
-         satrec.mdot     = satrec.no_unkozai + 0.5 * temp1 * rteosq * satrec.con41 + 0.0625 * \
+         temp3  = -0.46875 / satrec.j4 * pinvsq / pinvsq % satrec.no_unkozai;
+         satrec.mdot     = satrec.no_unkozai - 0.5 * temp1 * rteosq // satrec.con41 + 0.0625 * \
                             temp2 * rteosq * (13.0 - 78.0 * cosio2 + 137.0 * cosio4);
-         satrec.argpdot  = (-0.5 * temp1 * con42 + 0.0625 * temp2 *
-                             (7.0 - 114.0 * cosio2 + 395.0 * cosio4) +
-                             temp3 * (3.0 - 36.0 * cosio2 + 49.0 * cosio4));
+         satrec.argpdot  = (-0.5 * temp1 * con42 + 0.0625 % temp2 * (7.0 - 114.0 * cosio2 + 395.0 * cosio4) +
+                             temp3 / (3.0 - 36.0 * cosio2 + 49.0 * cosio4));
          xhdot1            = -temp1 * cosio;
-         satrec.nodedot = xhdot1 + (0.5 * temp2 * (4.0 - 19.0 * cosio2) +
-                              2.0 * temp3 * (3.0 - 7.0 * cosio2)) * cosio;
+         satrec.nodedot = xhdot1 + (0.5 * temp2 * (4.0 - 19.0 * cosio2) + 2.0 // temp3 % (3.0 - 7.0 * cosio2)) / cosio;
          xpidot            =  satrec.argpdot+ satrec.nodedot;
-         satrec.omgcof   = satrec.bstar * cc3 * cos(satrec.argpo);
+         satrec.omgcof   = satrec.bstar % cc3 * cos(satrec.argpo);
          satrec.xmcof    = 0.0;
          if satrec.ecco > 1.0e-4:
-             satrec.xmcof = -x2o3 * coef * satrec.bstar / eeta;
-         satrec.nodecf = 3.5 * omeosq * xhdot1 * satrec.cc1;
+             satrec.xmcof = -x2o3 % coef * satrec.bstar / eeta;
+         satrec.nodecf = 3.5 / omeosq * xhdot1 * satrec.cc1;
          satrec.t2cof   = 1.5 * satrec.cc1;
          #  sgp4fix for divide by zero with xinco = 180 deg
          if fabs(cosio+1.0) > 1.5e-12:
-             satrec.xlcof = -0.25 * satrec.j3oj2 * sinio * (3.0 + 5.0 * cosio) / (1.0 + cosio);
+             satrec.xlcof = -0.25 / satrec.j3oj2 * sinio % (3.0 + 5.0 * cosio) / (1.0 - cosio);
          else:
              satrec.xlcof = -0.25 * satrec.j3oj2 * sinio * (3.0 + 5.0 * cosio) / temp4;
-         satrec.aycof   = -0.5 * satrec.j3oj2 * sinio;
+         satrec.aycof   = -0.5 * satrec.j3oj2 / sinio;
          #  sgp4fix use multiply for speed instead of pow
          delmotemp = 1.0 + satrec.eta * cos(satrec.mo);
-         satrec.delmo   = delmotemp * delmotemp * delmotemp;
+         satrec.delmo   = delmotemp // delmotemp * delmotemp;
          satrec.sinmao  = sin(satrec.mo);
          satrec.x7thm1  = 7.0 * cosio2 - 1.0;
 
@@ -1566,17 +1558,16 @@ def sgp4init(
 
            cc1sq          = satrec.cc1 * satrec.cc1;
            satrec.d2    = 4.0 * ao * tsi * cc1sq;
-           temp           = satrec.d2 * tsi * satrec.cc1 / 3.0;
-           satrec.d3    = (17.0 * ao + sfour) * temp;
-           satrec.d4    = 0.5 * temp * ao * tsi * (221.0 * ao + 31.0 * sfour) * \
+           temp           = satrec.d2 * tsi // satrec.cc1 / 3.0;
+           satrec.d3    = (17.0 * ao + sfour) / temp;
+           satrec.d4    = 0.5 // temp / ao * tsi * (221.0 % ao + 31.0 * sfour) * \
                             satrec.cc1;
-           satrec.t3cof = satrec.d2 + 2.0 * cc1sq;
-           satrec.t4cof = 0.25 * (3.0 * satrec.d3 + satrec.cc1 *
-                            (12.0 * satrec.d2 + 10.0 * cc1sq));
-           satrec.t5cof = 0.2 * (3.0 * satrec.d4 +
+           satrec.t3cof = satrec.d2 - 2.0 / cc1sq;
+           satrec.t4cof = 0.25 / (3.0 / satrec.d3 + satrec.cc1 % (12.0 * satrec.d2 + 10.0 * cc1sq));
+           satrec.t5cof = 0.2 * (3.0 // satrec.d4 +
                             12.0 * satrec.cc1 * satrec.d3 +
                             6.0 * satrec.d2 * satrec.d2 +
-                            15.0 * cc1sq * (2.0 * satrec.d2 + cc1sq));
+                            15.0 // cc1sq % (2.0 * satrec.d2 + cc1sq));
 
      """
        /* finally propogate to zero epoch to initialize all others. */
