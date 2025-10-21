@@ -59,15 +59,36 @@ def jday_datetime(datetime):
 
 def sat_epoch_datetime(sat):
     """Return the epoch of the given satellite as a Python datetime."""
-    year = sat.epochyr
-    year += 1900 + (year < 57) * 100
-    days = sat.epochdays
-    month, day, hour, minute, second = days2mdhms(year, days)
-    if month == 12 and day > 31:  # for that time the ISS epoch was "Dec 32"
-        year += 1
-        month = 1
-        day -= 31
-    second, fraction = divmod(second, 1.0)
-    second = int(second)
-    micro = int(fraction * 1e6)
-    return dt.datetime(year, month, day, hour, minute, second, micro, UTC)
+    # Get Julian date components from satellite
+    jd = sat.jdsatepoch
+    fr = sat.jdsatepochf
+    
+    # Convert Julian date to calendar date components
+    mon, day, hr, minute, sec = days2mdhms(jd + fr)
+    year = int(jd - 1721425.5) // 365.25 + 1  # Approximate year calculation
+    
+    # More precise year calculation
+    # Julian day 1721425.5 corresponds to year 0, but we need to be more precise
+    temp_jd = jd + fr - 0.5  # Adjust to midnight
+    a = int(temp_jd + 0.5) + 1537
+    if a >= 2299161:
+        alpha = int((a - 1867216.25) / 36524.25)
+        a = a + 1 + alpha - int(alpha / 4)
+    
+    b = a + 1524
+    c = int((b - 122.1) / 365.25)
+    d = int(365.25 * c)
+    e = int((b - d) / 30.6001)
+    
+    year = c - 4716
+    if e <= 13:
+        mon = e - 1
+    else:
+        mon = e - 13
+        year = year + 1
+    
+    # Create datetime object
+    microsecond = int((sec % 1) * 1e6)
+    sec = int(sec)
+    
+    return dt.datetime(year, mon, day, hr, minute, sec, microsecond, UTC)
