@@ -1012,16 +1012,6 @@ def _dspace(
              #  ----------- near - synchronous resonance terms -------
              if irez != 2:
 
-                 xndt  = del1 * sin(xli - fasx2) + del2 * sin(2.0 * (xli - fasx4)) + \
-                         del3 * sin(3.0 * (xli - fasx6));
-                 xldot = xni + xfact;
-                 xnddt = del1 * cos(xli - fasx2) + \
-                         2.0 * del2 * cos(2.0 * (xli - fasx4)) + \
-                         3.0 * del3 * cos(3.0 * (xli - fasx6));
-                 xnddt = xnddt * xldot;
-
-             else:
-
                  # --------- near - half-day resonance terms --------
                  xomi  = argpo + argpdot * atime;
                  x2omi = xomi + xomi;
@@ -1038,6 +1028,15 @@ def _dspace(
                        2.0 * (d4410 * cos(x2omi + x2li - g44) +
                        d4422 * cos(x2li - g44) + d5421 * cos(xomi + x2li - g54) +
                        d5433 * cos(-xomi + x2li - g54)));
+                 xnddt = xnddt * xldot;
+             else:
+
+                 xndt  = del1 * sin(xli - fasx2) + del2 * sin(2.0 * (xli - fasx4)) + \
+                         del3 * sin(3.0 * (xli - fasx6));
+                 xldot = xni + xfact;
+                 xnddt = del1 * cos(xli - fasx2) + \
+                         2.0 * del2 * cos(2.0 * (xli - fasx4)) + \
+                         3.0 * del3 * cos(3.0 * (xli - fasx6));
                  xnddt = xnddt * xldot;
 
              #  ----------------------- integrator -------------------
